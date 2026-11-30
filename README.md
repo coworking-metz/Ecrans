@@ -174,3 +174,35 @@ node tools/rapport-horaires.mjs --convertir    # applique les conversions propos
 ```
 
 Le détail des cas rencontrés est dans [ECRANS-V2.md, §4.2](ECRANS-V2.md).
+
+## Bibliothèque audio (S3)
+
+Les morceaux des playlists vivent dans le bucket S3 OVH `coworking-metz`, sous `musique/`. Ils se
+gèrent depuis l'onglet **Audio** (dossiers, dépôt, suppression) et se choisissent depuis la fiche
+d'un écran (« Choisir dans la bibliothèque »). Choisir un dossier **copie** l'URL de ses fichiers
+dans le champ `playlist` : un fichier ajouté plus tard au dossier n'est pas repris automatiquement.
+
+Le navigateur ne détient aucune clé S3 : tout passe par la passerelle PHP `passerelle-audio/`
+(https://tools.coworking-metz.fr/audio/), qui vérifie le jeton OAuth WordPress (administrateur),
+signe les requêtes S3 et renvoie des URLs présignées de 10 minutes pour le dépôt. Les fichiers
+déposés reçoivent l'ACL `public-read` : les lecteurs les lisent directement.
+
+Déploiement (serveur `wordpress.coworking-metz.fr`, comme les autres outils) :
+
+```bash
+# une fois : configuration HORS du dossier web, avec les clés S3
+scp passerelle-audio/audio-config.exemple.php coworking@wordpress.coworking-metz.fr:tools/audio-config.php
+ssh coworking@wordpress.coworking-metz.fr 'chmod 600 ~/tools/audio-config.php'   # puis y renseigner access_key / secret_key
+
+# à chaque mise à jour
+rsync -a --exclude audio-config.exemple.php passerelle-audio/ coworking@wordpress.coworking-metz.fr:tools/audio/
+```
+
+CORS du bucket (une fois, avec l'AWS CLI) — nécessaire pour que le navigateur dépose directement :
+
+```bash
+aws s3api put-bucket-cors --endpoint-url https://s3.sbg.io.cloud.ovh.net --bucket coworking-metz \
+  --cors-configuration file://passerelle-audio/cors.json
+```
+
+`VITE_APP_AUDIO_API` permet de pointer l'administration vers une autre adresse de passerelle.

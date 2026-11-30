@@ -10,6 +10,7 @@
  */
 
 import config from "./config.js";
+import { jeton } from "./auth.js";
 import { normaliserSlide, normaliserEcran, DUREE_PAR_DEFAUT } from "./slide-types.js";
 
 const BASE_REST = `${config.supabaseUrl}/rest/v1`;
@@ -372,4 +373,43 @@ export const medias = {
   },
 };
 
-export default { ecrans, slides, liens, medias, urlPublique, supporteActiveParEcran };
+/* -------------------------------------------------------------------------- */
+/*  Bibliothèque audio (S3, via la passerelle `tools.coworking-metz.fr/audio`)  */
+/* -------------------------------------------------------------------------- */
+
+async function appelAudio(action, corps = {}) {
+  const reponse = await fetch(config.audioApiUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-WP-Token": jeton() },
+    body: JSON.stringify({ action, ...corps }),
+  });
+  const donnees = await reponse.json().catch(() => ({}));
+  if (!reponse.ok) throw new Error(donnees.message || `Bibliothèque audio indisponible (${reponse.status})`);
+  return donnees;
+}
+
+export const audio = {
+  /** Contenu d'un dossier (`prefix` vide = racine) : sous-dossiers et fichiers. */
+  list: (prefix = "") => appelAudio("list", { prefix }),
+
+  async upload(cle, fichier) {
+    const { url, entetes: signes = {} } = await appelAudio("upload", { cle, type: fichier.type });
+    const reponse = await fetch(url, {
+      method: "PUT",
+      // Les en-têtes signés (ACL publique) doivent être renvoyés à l'identique.
+      headers: { ...signes, ...(fichier.type ? { "Content-Type": fichier.type } : {}) },
+      body: fichier,
+    });
+    if (!reponse.ok) throw new Error(`Envoi impossible (${reponse.status}). Le CORS du bucket autorise-t-il PUT ?`);
+  },
+
+  mkdir: (prefixe) => appelAudio("mkdir", { prefixe }),
+  remove: ({ cles = [], prefixes = [] }) => appelAudio("delete", { cles, prefixes }),
+
+  /** URLs publiques de tous les fichiers audio visés (dossiers déroulés). */
+  async urls({ cles = [], prefixes = [] }) {
+    return (await appelAudio("expand", { cles, prefixes })).urls;
+  },
+};
+
+export default { ecrans, slides, liens, medias, audio, urlPublique, supporteActiveParEcran };

@@ -54,6 +54,12 @@ const routes = [
     meta: { titre: "Médias" },
   },
   {
+    path: "/audio",
+    name: "audio",
+    component: () => import("@/views/AudioView.vue"),
+    meta: { titre: "Audio" },
+  },
+  {
     path: "/:chemin(.*)*",
     name: "introuvable",
     component: () => import("@/views/IntrouvableView.vue"),

@@ -13,6 +13,7 @@ const user = utilisateur();
       <RouterLink class="navbar-item" to="/">Écrans</RouterLink>
       <RouterLink class="navbar-item" to="/slides">Slides</RouterLink>
       <RouterLink class="navbar-item" to="/medias">Médias</RouterLink>
+      <RouterLink class="navbar-item" to="/audio">Audio</RouterLink>
     </div>
     <div v-if="user" class="navbar-end">
       <div class="navbar-item utilisateur">

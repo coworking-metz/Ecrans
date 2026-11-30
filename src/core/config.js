@@ -32,6 +32,9 @@ export const config = {
   /** Canal temps réel avec les lecteurs. */
   wsUrl: env.VITE_APP_WS_URL || "wss://websocket.coworking-metz.fr/ws",
 
+  /** Passerelle S3 de la bibliothèque audio (voir `passerelle-audio/`). */
+  audioApiUrl: env.VITE_APP_AUDIO_API || "https://tools.coworking-metz.fr/audio/",
+
   /** Base publique du lecteur, utilisée pour les liens « visionner ». */
   viewerBase: env.VITE_APP_VIEWER_BASE || "https://tools.coworking-metz.fr/visionner/",
 

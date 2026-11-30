@@ -6,6 +6,9 @@ import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router";
 import { useDonneesStore } from "@/stores/donnees.js";
 import { ecrans as apiEcrans } from "@/core/api.js";
 import SelecteurMedia from "@/components/medias/SelecteurMedia.vue";
+import NavigateurAudio from "@/components/audio/NavigateurAudio.vue";
+import ModaleBase from "@/components/ui/ModaleBase.vue";
+import { audio as apiAudio } from "@/core/api.js";
 import EditeurHoraires from "@/components/horaires/EditeurHoraires.vue";
 import { message, erreur } from "@/composables/messages.js";
 
@@ -44,6 +47,41 @@ async function enregistrer() {
     message("Écran enregistré.");
   } catch (e) {
     erreur(e);
+  }
+}
+
+/* ---- Playlist : choix dans la bibliothèque audio -------------------------- */
+
+const biblioOuverte = ref(false);
+const choixAudio = ref({ cles: [], prefixes: [] });
+const ajoutEnCours = ref(false);
+
+function ouvrirBiblio() {
+  choixAudio.value = { cles: [], prefixes: [] };
+  biblioOuverte.value = true;
+}
+
+const nbChoisis = () => choixAudio.value.cles.length + choixAudio.value.prefixes.length;
+
+/** Déroule la sélection en URLs et les ajoute à la playlist, sans doublon. */
+async function ajouterALaPlaylist() {
+  ajoutEnCours.value = true;
+  try {
+    const urls = await apiAudio.urls(choixAudio.value);
+    const existantes = (brouillon.playlist || "").split("\n").map((l) => l.trim()).filter(Boolean);
+    const nouvelles = urls.filter((u) => !existantes.includes(u));
+    brouillon.playlist = [...existantes, ...nouvelles].join("\n");
+    biblioOuverte.value = false;
+    message(
+      nouvelles.length
+        ? `${nouvelles.length} morceau(x) ajouté(s) à la playlist.`
+        : "Ces morceaux sont déjà dans la playlist.",
+      { ton: nouvelles.length ? "success" : "info" }
+    );
+  } catch (e) {
+    erreur(e);
+  } finally {
+    ajoutEnCours.value = false;
   }
 }
 
@@ -157,6 +195,10 @@ onBeforeRouteLeave(() => {
     <div v-if="brouillon.playlist_on" class="box">
       <div class="field">
         <label class="label">Morceaux à diffuser</label>
+        <button class="button is-small mb-2" type="button" @click="ouvrirBiblio">
+          <span class="icon is-small"><i class="fas fa-folder-open"></i></span>
+          <span>Choisir dans la bibliothèque</span>
+        </button>
         <div class="control">
           <textarea
             v-model="brouillon.playlist"
@@ -166,7 +208,9 @@ onBeforeRouteLeave(() => {
           ></textarea>
         </div>
         <p class="help">
-          Une adresse de fichier audio par ligne. La liste est mélangée puis jouée en boucle.
+          Une adresse de fichier audio par ligne. La liste est mélangée puis jouée en boucle. Choisir
+          un dossier ajoute les morceaux qu'il contient <em>à cet instant</em> : un fichier déposé
+          plus tard dans le dossier n'est pas ajouté automatiquement.
         </p>
       </div>
 
@@ -205,4 +249,20 @@ onBeforeRouteLeave(() => {
       <span v-if="modifie" class="has-text-grey ml-2">Modifications non enregistrées</span>
     </div>
   </form>
+
+  <ModaleBase v-if="biblioOuverte" titre="Choisir des morceaux" large @fermer="biblioOuverte = false">
+    <NavigateurAudio mode-selection @change="choixAudio = $event" />
+    <template #pied>
+      <button
+        class="button is-primary"
+        type="button"
+        :class="{ 'is-loading': ajoutEnCours }"
+        :disabled="!nbChoisis()"
+        @click="ajouterALaPlaylist"
+      >
+        Ajouter à la playlist
+      </button>
+      <button class="button" type="button" @click="biblioOuverte = false">Annuler</button>
+    </template>
+  </ModaleBase>
 </template>

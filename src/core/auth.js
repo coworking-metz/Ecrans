@@ -59,3 +59,8 @@ export async function checkAuth() {
 export function utilisateur() {
   return load();
 }
+
+/** Jeton OAuth de la session, transmis aux services qui vérifient l'accès admin. */
+export function jeton() {
+  return load()?.token || "";
+}
