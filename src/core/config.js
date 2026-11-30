@@ -40,16 +40,4 @@ export const config = {
 
 };
 
-/**
- * Ajoute le `?v=<hash>` à un chemin d'asset.
- *
- * Le manifeste est injecté par le build dans la page HTML (et non dans le
- * bundle) : sinon le hash d'un fichier dépendrait de son propre contenu.
- */
-export function asset(chemin) {
-  const manifeste = globalThis.__ASSETS__ || {};
-  const hash = manifeste[chemin];
-  return hash ? `${chemin}?v=${hash}` : chemin;
-}
-
 export default config;

@@ -384,6 +384,9 @@ async function appelAudio(action, corps = {}) {
     body: JSON.stringify({ action, ...corps }),
   });
   const donnees = await reponse.json().catch(() => ({}));
+  if (reponse.status === 401) {
+    throw new Error("Votre connexion a expiré : rechargez la page pour la renouveler (rien n'est perdu côté serveur).");
+  }
   if (!reponse.ok) throw new Error(donnees.message || `Bibliothèque audio indisponible (${reponse.status})`);
   return donnees;
 }

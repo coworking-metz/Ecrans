@@ -117,11 +117,14 @@ portent jamais sur un `dist/` périmé.
 
 `npm run build` produit `./dist`, le dossier publié.
 
-Les noms de fichiers restent **stables** ; la version passe en paramètre de
-requête, `admin.js?v=8f3a1c2e`, où le suffixe est un hash du contenu — c'est le
-rôle du greffon `versionnerAssets` dans `vite.config.js`, Vite mettant par
-défaut le hash dans le nom du fichier. Les pages HTML ne sont jamais mises en
-cache, les assets versionnés le sont pour un an.
+Le hash du contenu est dans le **nom** des fichiers (`index-a1b2c3d4.js`). Les
+pages HTML ne sont jamais mises en cache ; les assets le sont pour un an, ce qui
+est sûr puisqu'une URL ne change jamais de contenu.
+
+Ne pas revenir à des noms stables avec un `?v=` sur la page : il ne s'applique
+pas aux imports entre morceaux (`./realtime.js`). Après un déploiement, un
+navigateur gardait l'ancien morceau et l'application plantait (ou affichait
+`undefined/oauth/authorize` à la connexion) jusqu'à un rechargement forcé.
 
 Poids chargé par le lecteur : environ 50 ko compressés (Vue et le métier),
 sans Bulma ni Quill.

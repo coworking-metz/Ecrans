@@ -13,10 +13,19 @@ import { pathToFileURL } from "node:url";
 
 export const DIST = path.resolve(import.meta.dirname, "..", "dist");
 
-export const bundleConstruit = fs.existsSync(path.join(DIST, "assets", "index.js"));
+/** `index.js` → `assets/index-<hash>.js` (les noms construits portent leur hash). */
+function trouver(nom) {
+  const dossier = path.join(DIST, "assets");
+  if (!fs.existsSync(dossier)) return null;
+  const base = nom.replace(/\.js$/, "");
+  const f = fs.readdirSync(dossier).find((x) => new RegExp(`^${base}-[\\w-]+\\.js$`).test(x));
+  return f ? path.join(dossier, f) : null;
+}
+
+export const bundleConstruit = trouver("index.js") !== null;
 
 export function importerBundle(nom) {
-  return import(pathToFileURL(path.join(DIST, "assets", nom)).href);
+  return import(pathToFileURL(trouver(nom)).href);
 }
 
 /**
