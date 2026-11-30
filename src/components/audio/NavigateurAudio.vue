@@ -62,6 +62,27 @@ function basculer(ensemble, valeur) {
   notifier();
 }
 
+/* Cases « tout / aucun » : portent sur ce qui est affiché dans le dossier courant. */
+const nbAffiches = computed(() => dossiers.value.length + fichiers.value.length);
+const nbCochesIci = computed(
+  () =>
+    dossiers.value.filter((d) => dossiersCoches.has(d.prefixe)).length +
+    fichiers.value.filter((f) => fichiersCoches.has(f.cle)).length
+);
+const toutCoche = computed(() => nbAffiches.value > 0 && nbCochesIci.value === nbAffiches.value);
+const partiel = computed(() => nbCochesIci.value > 0 && !toutCoche.value);
+
+function basculerTout() {
+  if (toutCoche.value) {
+    for (const d of dossiers.value) dossiersCoches.delete(d.prefixe);
+    for (const f of fichiers.value) fichiersCoches.delete(f.cle);
+  } else {
+    for (const d of dossiers.value) dossiersCoches.add(d.prefixe);
+    for (const f of fichiers.value) fichiersCoches.add(f.cle);
+  }
+  notifier();
+}
+
 function toutDeselectionner() {
   dossiersCoches.clear();
   fichiersCoches.clear();
@@ -178,6 +199,26 @@ onMounted(() => ouvrir(""));
     <p v-else-if="!dossiers.length && !fichiers.length" class="has-text-grey">Dossier vide.</p>
 
     <table v-else class="table is-fullwidth is-hoverable is-narrow">
+      <thead>
+        <tr>
+          <th style="width: 2rem">
+            <input
+              type="checkbox"
+              :checked="toutCoche"
+              :indeterminate.prop="partiel"
+              aria-label="Tout sélectionner ou désélectionner"
+              @change="basculerTout"
+            />
+          </th>
+          <th colspan="2" class="has-text-weight-normal has-text-grey">
+            <a @click.prevent="basculerTout">{{ toutCoche ? "Aucun" : "Tout sélectionner" }}</a>
+            <span class="ml-2">
+              {{ nbCochesIci }} / {{ nbAffiches }}
+              <template v-if="nbCoches > nbCochesIci"> · {{ nbCoches }} au total</template>
+            </span>
+          </th>
+        </tr>
+      </thead>
       <tbody>
         <tr v-for="d in dossiers" :key="d.prefixe">
           <td style="width: 2rem">
