@@ -17,6 +17,8 @@ import { creerLiaison } from "@/core/realtime.js";
 
 import SlideRender from "@/components/slides/SlideRender.vue";
 import EcranAttente from "@/components/slides/EcranAttente.vue";
+import MorceauIncrustation from "@/components/player/MorceauIncrustation.vue";
+import { infosMorceau } from "@/core/morceau.js";
 
 const RECALCUL_MS = 60000; // une plage horaire peut s'ouvrir en plein cycle
 const RAFRAICHISSEMENT_MS = 600000; // rechargement des contenus
@@ -125,6 +127,35 @@ function melanger(tableau) {
   return out;
 }
 
+/** Incrustation du morceau : 10 s au lancement, puis 10 s à chaque minute de lecture. */
+const DUREE_INCRUSTATION_MS = 10000;
+const morceauCourant = shallowRef(null);
+const incrustationVisible = ref(false);
+let masquage = null;
+let chargementTags = null;
+
+function montrerIncrustation() {
+  incrustationVisible.value = true;
+  clearTimeout(masquage);
+  masquage = setTimeout(() => (incrustationVisible.value = false), DUREE_INCRUSTATION_MS);
+}
+
+async function chargerMorceau(url) {
+  chargementTags?.abort();
+  chargementTags = new AbortController();
+  incrustationVisible.value = false;
+  clearTimeout(masquage);
+  if (morceauCourant.value?.pochette) URL.revokeObjectURL(morceauCourant.value.pochette);
+  morceauCourant.value = null;
+  const infos = await infosMorceau(url, { signal: chargementTags.signal });
+  if (chargementTags.signal.aborted) {
+    if (infos?.pochette) URL.revokeObjectURL(infos.pochette);
+    return false;
+  }
+  morceauCourant.value = infos;
+  return !!infos;
+}
+
 function demarrerPlaylist() {
   if (!ecran.value?.playlist_on || !ecran.value.playlist) return;
 
@@ -142,14 +173,36 @@ function demarrerPlaylist() {
   document.body.append(lecteur);
 
   let i = 0;
+  let minuteAffichee = 0;
+  let enAttenteDuDebut = false;
   const suivant = () => {
-    lecteur.src = morceaux[i % morceaux.length];
+    const url = morceaux[i % morceaux.length];
+    lecteur.src = url;
     i++;
+    minuteAffichee = 0;
+    enAttenteDuDebut = true;
+    chargerMorceau(url).then((ok) => {
+      // Les tags peuvent arriver après le début de lecture : on l'affiche alors.
+      if (ok && enAttenteDuDebut === false && lecteur.currentTime < 10) montrerIncrustation();
+    });
     lecteur.play().catch(() => {
       // Lecture auto refusée : on retentera au premier geste de l'utilisateur.
       document.addEventListener("click", () => lecteur.play().catch(() => {}), { once: true });
     });
   };
+  lecteur.addEventListener("playing", () => {
+    if (!enAttenteDuDebut) return;
+    enAttenteDuDebut = false;
+    if (morceauCourant.value) montrerIncrustation();
+  });
+  // Toutes les minutes de lecture effective (une pause ne décale rien).
+  lecteur.addEventListener("timeupdate", () => {
+    const minute = Math.floor(lecteur.currentTime / 60);
+    if (minute > minuteAffichee) {
+      minuteAffichee = minute;
+      if (morceauCourant.value) montrerIncrustation();
+    }
+  });
   lecteur.addEventListener("ended", suivant);
   lecteur.addEventListener("error", () => setTimeout(suivant, 2000));
   suivant();
@@ -298,6 +351,8 @@ onBeforeUnmount(() => {
     clearTimeout(m);
     clearInterval(m);
   }
+  clearTimeout(masquage);
+  chargementTags?.abort();
   document.removeEventListener("keyup", auClavier);
   liaison?.fermer();
 });
@@ -323,4 +378,6 @@ onBeforeUnmount(() => {
       </Transition>
     </template>
   </div>
+
+  <MorceauIncrustation :morceau="morceauCourant" :visible="incrustationVisible" />
 </template>

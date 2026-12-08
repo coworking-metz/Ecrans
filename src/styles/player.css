@@ -49,3 +49,79 @@ body {
 .fondu-leave-to {
   opacity: 0;
 }
+
+/* Incrustation du morceau en cours : discrète, en bas à droite. */
+.morceau {
+  position: fixed;
+  right: 2vw;
+  top: 2.6vh;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.9vw;
+  max-width: 30vw;
+  padding: 0.7vw 1.3vw 0.7vw 0.7vw;
+  border-radius: 1.1vw;
+  background: rgba(24, 24, 27, 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0.6vw 2vw rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  pointer-events: none;
+}
+.morceau-pochette {
+  flex: 0 0 auto;
+  width: 4.6vw;
+  height: 4.6vw;
+  border-radius: 0.6vw;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.08);
+}
+.morceau-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2vw;
+  color: #eab234;
+}
+.morceau-texte {
+  min-width: 0;
+  line-height: 1.25;
+}
+.morceau-artiste {
+  font-size: 0.95vw;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #eab234;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.morceau-titre {
+  margin-top: 0.2vw;
+  font-size: 1.35vw;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.morceau-enter-active,
+.morceau-leave-active {
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.morceau-enter-from,
+.morceau-leave-to {
+  opacity: 0;
+  transform: translateX(2vw);
+}
+.morceau-surtitre {
+  margin-bottom: 0.35vw;
+  font-size: 0.7vw;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
