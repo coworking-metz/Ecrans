@@ -115,13 +115,33 @@ describe("composants sensibles", () => {
 
   test("SlideRender rend chaque type", async () => {
     const SlideRender = (await import("@/components/slides/SlideRender.vue")).default;
-    for (const type of ["default", "image", "video", "url"]) {
+    for (const type of ["default", "composition2", "image", "video", "url"]) {
       const wrapper = mount(SlideRender, {
         props: { slide: { ...slide, type, meta: { ...slide.meta, video: "v.mp4", url: "https://x" } } },
       });
       expect(wrapper.find(".rendu-hote").exists()).toBe(true);
       wrapper.unmount();
     }
+  });
+
+  test("Composition 2 colonnes : texte à gauche, image à droite, sans fond transparent", async () => {
+    const SlideRender = (await import("@/components/slides/SlideRender.vue")).default;
+    const wrapper = mount(SlideRender, {
+      props: {
+        slide: {
+          ...slide,
+          type: "composition2",
+          meta: { ...slide.meta, image: "photo.jpg", opacity: 0.2, imagePrincipale: "ill.png" },
+        },
+      },
+    });
+    expect(wrapper.find(".rendu-c2").exists()).toBe(true);
+    expect(wrapper.find(".c2-colonne").text()).toContain("Bonjour");
+    expect(wrapper.find(".c2-colonne").text()).toContain("Texte");
+    expect(wrapper.find(".c2-photo img").exists()).toBe(true);
+    // L'opacité n'a plus d'usage : l'image est pleinement visible.
+    expect(wrapper.find(".c2-photo img").attributes("style") || "").not.toMatch(/opacity/);
+    wrapper.unmount();
   });
 
   test("SlideRender affiche la barre de progression", async () => {

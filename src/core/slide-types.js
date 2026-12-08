@@ -27,6 +27,23 @@ export const TYPES = [
     ],
   },
   {
+    slug: "composition2",
+    nom: "Composition 2 colonnes",
+    description: "Comme la composition, mais le texte à gauche et l'image à droite.",
+    icone: "fa-table-columns",
+    champs: [
+      "emojiPrincipal",
+      "imagePrincipale",
+      "titre",
+      "texte",
+      "color",
+      "url",
+      "image",
+      "fit",
+      "backgroundColor",
+    ],
+  },
+  {
     slug: "image",
     nom: "Image",
     description: "Une image en plein écran.",
@@ -65,6 +82,9 @@ export function metaParDefaut(type) {
   switch (type) {
     case "default":
       return { ...commun, color: "#FFFFFF", titre: "", texte: "", emojiPrincipal: "", imagePrincipale: "", image: "", url: "" };
+    case "composition2":
+      // Pas d'opacité : l'image n'est plus un fond, elle occupe la colonne de droite.
+      return { backgroundColor: "#000000", fit: "cover", color: "#FFFFFF", titre: "", texte: "", emojiPrincipal: "", imagePrincipale: "", image: "", url: "" };
     case "image":
       return { ...commun, image: "" };
     case "video":

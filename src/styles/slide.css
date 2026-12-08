@@ -235,3 +235,122 @@
 .rendu-attente .message {
   font-size: 1.5cqw;
 }
+
+/* --- Composition 2 colonnes : texte à gauche, image à droite --------------- */
+/* Miroir de `.c2-*` dans la visionneuse de production (assets/slides.css). */
+
+.rendu-c2 {
+  --c2-echelle: 1;
+}
+
+.c2-colonne {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 52cqw;
+  padding: 3cqw 5cqw 3cqw 5.5cqw;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 2;
+  text-align: left;
+  font-family: "evelethclean_thin", Arial, sans-serif;
+}
+
+.c2-contenu {
+  max-height: 100%;
+}
+
+.c2-photo {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 48cqw;
+  z-index: 1;
+}
+
+.c2-photo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.c2-figure {
+  height: calc(10.5cqw * var(--c2-echelle));
+  margin: 0 0 calc(1.6cqw * var(--c2-echelle)) -0.8cqw;
+}
+
+.c2-emoji {
+  font-size: calc(7cqw * var(--c2-echelle));
+  line-height: 1;
+}
+
+.c2-illustration img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.c2-titre {
+  display: inline-block;
+  margin: 0 0 calc(1.4cqw * var(--c2-echelle));
+  padding-bottom: calc(1.2cqw * var(--c2-echelle));
+  border-bottom: 0.25cqw solid #eab234;
+  font-family: "evelethclean_regular", "Arial Black", sans-serif;
+  font-weight: normal;
+  font-size: calc(2.7cqw * var(--c2-echelle));
+  line-height: 1.05;
+}
+
+.c2-corps {
+  font-size: calc(1.75cqw * var(--c2-echelle));
+  line-height: 1.2;
+}
+
+.c2-corps p {
+  margin: calc(0.7cqw * var(--c2-echelle)) 0 0;
+}
+
+.c2-corps p:first-child {
+  margin-top: 0;
+}
+
+.c2-corps strong {
+  font-family: "evelethclean_regular", "Arial Black", sans-serif;
+  font-weight: normal;
+  color: inherit;
+}
+
+/* Un paragraphe en gras isolé fait office de titre. */
+.c2-corps p:has(> strong:only-child) {
+  font-size: 1.5em;
+  line-height: 1.05;
+}
+
+/* Titre saisi en gras en tête du texte : même filet que `.c2-titre`. */
+.c2-corps > p:first-child:has(> strong:only-child) {
+  display: inline-block;
+  padding-bottom: calc(1.2cqw * var(--c2-echelle));
+  margin-bottom: calc(1.4cqw * var(--c2-echelle));
+  border-bottom: 0.25cqw solid #eab234;
+}
+
+.c2-corps > p:first-child:has(> strong:only-child) + p {
+  margin-top: 0;
+}
+
+.c2-corps .ql-size-small { font-size: 0.8em; }
+.c2-corps .ql-size-large { font-size: 1.3em; }
+.c2-corps .ql-size-huge  { font-size: 1.6em; }
+.c2-corps .ql-font-monospace { font-family: monospace; }
+.c2-corps .ql-font-sans-serif { font-family: sans-serif; }
+.c2-corps .ql-font-serif { font-family: serif; }
+.c2-corps .ql-align-center { text-align: center; }
+.c2-corps .ql-align-right { text-align: right; }
+.c2-corps .ql-align-justify { text-align: justify; }

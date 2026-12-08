@@ -77,6 +77,8 @@ function surEmoji(e) {
   brouillon.meta.emojiPrincipal = propre;
 }
 
+/** Composition classique ou « 2 colonnes » : même formulaire. */
+const estComposition = computed(() => brouillon.type === "default" || brouillon.type === "composition2");
 const aUneImagePrincipale = computed(() => !!brouillon.meta?.imagePrincipale);
 const aUnEmoji = computed(() => !!brouillon.meta?.emojiPrincipal);
 const aUneImage = computed(() => !!brouillon.meta?.image);
@@ -284,7 +286,7 @@ onBeforeRouteLeave(() => {
 
       <!-- Contenu -->
       <div class="column">
-        <template v-if="brouillon.type === 'default'">
+        <template v-if="estComposition">
           <div class="columns">
             <div
               class="column"
@@ -349,14 +351,14 @@ onBeforeRouteLeave(() => {
           </div>
 
           <hr />
-          <p class="heading">Image de fond</p>
+          <p class="heading">{{ brouillon.type === 'composition2' ? 'Image (colonne de droite)' : 'Image de fond' }}</p>
         </template>
 
         <!-- Image de fond : commune à la composition et au type « image » -->
-        <template v-if="brouillon.type === 'default' || brouillon.type === 'image'">
+        <template v-if="estComposition || brouillon.type === 'image'">
           <SelecteurMedia
             v-model="brouillon.meta.image"
-            :libelle="brouillon.type === 'image' ? 'Image' : 'Image de fond'"
+            :libelle="brouillon.type === 'image' ? 'Image' : brouillon.type === 'composition2' ? 'Image' : 'Image de fond'"
           />
 
           <div class="columns">
@@ -374,7 +376,7 @@ onBeforeRouteLeave(() => {
               </div>
             </div>
 
-            <div v-if="aUneImage" class="column">
+            <div v-if="aUneImage && brouillon.type !== 'composition2'" class="column">
               <div class="field">
                 <label class="label">
                   Opacité — {{ Math.round((brouillon.meta.opacity ?? 1) * 100) }} %

@@ -8,6 +8,7 @@
  */
 import { computed, onErrorCaptured } from "vue";
 import SlideDefault from "./SlideDefault.vue";
+import SlideComposition2 from "./SlideComposition2.vue";
 import SlideImage from "./SlideImage.vue";
 import SlideVideo from "./SlideVideo.vue";
 import SlideUrl from "./SlideUrl.vue";
@@ -23,6 +24,7 @@ const emit = defineEmits(["erreur"]);
 
 const RENDUS = {
   default: SlideDefault,
+  composition2: SlideComposition2,
   image: SlideImage,
   video: SlideVideo,
   url: SlideUrl,

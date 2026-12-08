@@ -85,7 +85,7 @@
 |---|---|---|
 | `id` | entier | Identifiant. |
 | `name` | texte | Libellé de travail. |
-| `type` | `default` \| `image` \| `video` \| `url` | Type de slide. |
+| `type` | `default` \| `composition2` \| `image` \| `video` \| `url` | Type de slide. `composition2` = « Composition 2 colonnes » (ajouté après la v2 initiale). |
 | `duration` | entier | Durée d'affichage, en secondes. |
 | `active` | booléen | Interrupteur principal de diffusion. |
 | `trash` | booléen | Mise à la corbeille. |
@@ -104,18 +104,25 @@
 
 | Clé | Types concernés | Rôle |
 |---|---|---|
-| `titre` | `default` | Titre affiché en grand. |
-| `texte` | `default` | Texte enrichi (HTML produit par l'éditeur). |
-| `color` | `default` | Couleur du texte. Défaut `#FFFFFF`. |
-| `emojiPrincipal` | `default` | Un emoji unique, affiché centré. Exclusif avec `imagePrincipale`. |
-| `imagePrincipale` | `default` | Visuel centré. Exclusif avec `emojiPrincipal`. |
-| `url` | `default` | Adresse encodée en QR code, incrusté en bas à droite. |
-| `image` | `default`, `image` | Image de fond. |
-| `fit` | `default`, `image` | `cover` ou `contain`. Défaut `cover`. |
+| `titre` | `default`, `composition2` | Titre affiché en grand. |
+| `texte` | `default`, `composition2` | Texte enrichi (HTML produit par l'éditeur). |
+| `color` | `default`, `composition2` | Couleur du texte. Défaut `#FFFFFF`. |
+| `emojiPrincipal` | `default`, `composition2` | Un emoji unique, affiché centré. Exclusif avec `imagePrincipale`. |
+| `imagePrincipale` | `default`, `composition2` | Visuel centré. Exclusif avec `emojiPrincipal`. |
+| `url` | `default`, `composition2` | Adresse encodée en QR code, incrusté en bas à droite. |
+| `image` | `default`, `composition2`, `image` | Image de fond (`composition2` : image de la colonne de droite). |
+| `fit` | `default`, `composition2`, `image` | `cover` ou `contain`. Défaut `cover`. |
 | `opacity` | `default`, `image` | 0 à 1. Défaut 1. |
-| `backgroundColor` | `default`, `image` | Couleur de fond. Défaut `#000000`. |
+| `backgroundColor` | `default`, `composition2`, `image` | Couleur de fond. Défaut `#000000`. |
 | `video` | `video` | Vidéo à diffuser. |
 | `url` | `url` | Page web à afficher en plein slide. |
+
+> **Composition 2 colonnes** (`composition2`) : mêmes champs que `default`, sauf `opacity`
+> (sans objet, l'image n'est pas un fond). Texte à gauche (52 % de la largeur, réduit
+> automatiquement s'il dépasse), image pleine hauteur à droite (48 %), filet jaune sous
+> le titre. Rendu dans `components/slides/SlideComposition2.vue` + `.c2-*` de `slide.css`,
+> et dans la visionneuse de production (`index.php`, `assets/slides.css`, `assets/composition2.js`).
+> Point à confirmer : la base accepte-t-elle cette valeur de `type` (contrainte éventuelle côté Supabase) ?
 
 > ⚠️ La clé `url` a **deux significations** selon le type : QR code pour `default`,
 > page à afficher pour `url`. Comportement à conserver tel quel, mais à isoler dans
