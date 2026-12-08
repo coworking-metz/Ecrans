@@ -10,7 +10,7 @@ import { computed } from "vue";
 import { useRouter } from "vue-router";
 
 import { useDonneesStore } from "@/stores/donnees.js";
-import { ecrans as apiEcrans } from "@/core/api.js";
+import { ecrans as apiEcrans, slides as apiSlides } from "@/core/api.js";
 import { eligibleSlides, dureeDuCycle } from "@/core/playlist.js";
 import { urlImage, urlLecteur } from "@/core/media.js";
 import { formatDuree } from "@/core/dates.js";
@@ -55,15 +55,27 @@ async function creerEcran() {
     erreur(e);
   }
 }
+
+/** Même création que le bouton « Créer un slide » de la page Slides (hors écran). */
+async function creerSlide() {
+  try {
+    const nb = await apiSlides.compterSlidesVides();
+    const slide = await apiSlides.create(`Nouveau slide vide (${nb + 1})`);
+    await donnees.recharger();
+    router.push(`/slide/${slide.id}`);
+  } catch (e) {
+    erreur(e);
+  }
+}
 </script>
 
 <template>
   <h1 class="title is-4">Écrans</h1>
 
   <div class="buttons are-small mb-4">
-    <button class="button is-small is-success" type="button" @click="creerEcran">
+    <button class="button is-small is-success" type="button" @click="creerSlide">
       <span class="icon is-small"><i class="fas fa-plus"></i></span>
-      <span>Ajouter un écran</span>
+      <span>Ajouter un slide</span>
     </button>
   </div>
 
@@ -155,5 +167,12 @@ async function creerEcran() {
         </nav>
       </div>
     </article>
+  </div>
+
+  <div class="buttons are-small mt-4">
+    <button class="button is-small is-success" type="button" @click="creerEcran">
+      <span class="icon is-small"><i class="fas fa-plus"></i></span>
+      <span>Ajouter un écran</span>
+    </button>
   </div>
 </template>
