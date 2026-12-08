@@ -301,7 +301,7 @@
   display: inline-block;
   margin: 0 0 calc(1.4cqw * var(--c2-echelle));
   padding-bottom: calc(1.2cqw * var(--c2-echelle));
-  border-bottom: 0.25cqw solid #eab234;
+  border-bottom: 0.25cqw solid var(--c2-trait, #eab234);
   font-family: "evelethclean_regular", "Arial Black", sans-serif;
   font-weight: normal;
   font-size: calc(2.7cqw * var(--c2-echelle));
@@ -338,11 +338,23 @@
   display: inline-block;
   padding-bottom: calc(1.2cqw * var(--c2-echelle));
   margin-bottom: calc(1.4cqw * var(--c2-echelle));
-  border-bottom: 0.25cqw solid #eab234;
+  border-bottom: 0.25cqw solid var(--c2-trait, #eab234);
 }
 
 .c2-corps > p:first-child:has(> strong:only-child) + p {
   margin-top: 0;
+}
+
+/* Un titre est saisi : lui seul porte le filet jaune. */
+.c2-titre + .c2-corps > p:first-child:has(> strong:only-child) {
+  display: block;
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.c2-titre + .c2-corps > p:first-child:has(> strong:only-child) + p {
+  margin-top: calc(0.7cqw * var(--c2-echelle));
 }
 
 .c2-corps .ql-size-small { font-size: 0.8em; }
@@ -354,3 +366,15 @@
 .c2-corps .ql-align-center { text-align: center; }
 .c2-corps .ql-align-right { text-align: right; }
 .c2-corps .ql-align-justify { text-align: justify; }
+
+/* Version inversée : image à gauche, texte à droite. */
+.c2-inverse .c2-colonne {
+  left: auto;
+  right: 0;
+  padding: 3cqw 5.5cqw 3cqw 5cqw;
+}
+
+.c2-inverse .c2-photo {
+  right: auto;
+  left: 0;
+}

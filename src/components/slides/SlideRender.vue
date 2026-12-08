@@ -25,6 +25,7 @@ const emit = defineEmits(["erreur"]);
 const RENDUS = {
   default: SlideDefault,
   composition2: SlideComposition2,
+  composition2inv: SlideComposition2,
   image: SlideImage,
   video: SlideVideo,
   url: SlideUrl,

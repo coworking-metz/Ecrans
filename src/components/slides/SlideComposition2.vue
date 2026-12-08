@@ -1,6 +1,7 @@
 <script setup>
 /**
- * « Composition 2 colonnes » : le texte à gauche, l'image à droite.
+ * « Composition 2 colonnes » : le texte à gauche, l'image à droite — ou l'inverse
+ * pour le type `composition2inv` (classe `c2-inverse`).
  *
  * Même contenu (`meta`) que la composition classique ; seule la mise en page
  * change. `meta.image` n'est plus un fond mais la colonne de droite.
@@ -21,6 +22,9 @@ const photo = computed(() =>
 );
 const imagePrincipale = computed(() =>
   meta.value.imagePrincipale ? urlImage(meta.value.imagePrincipale, { w: 500 }) : ""
+);
+const couleurTrait = computed(() =>
+  /^#[0-9a-f]{3,8}$/i.test(meta.value.accentColor || "") ? meta.value.accentColor : "#EAB234"
 );
 const qr = computed(() => (meta.value.url ? urlQrCode(meta.value.url) : ""));
 const texte = computed(() => (meta.value.texte || "").replaceAll("\n", "<br>"));
@@ -50,8 +54,11 @@ watch(() => [meta.value.titre, meta.value.texte, meta.value.emojiPrincipal, imag
 </script>
 
 <template>
-  <div class="rendu rendu-c2" :style="{ background: meta.backgroundColor || '#000000' }">
-    <div ref="colonne" class="c2-colonne" :style="{ color: meta.color || '#FFFFFF', '--c2-echelle': echelle }">
+  <div
+    class="rendu rendu-c2"
+    :class="{ 'c2-inverse': slide.type === 'composition2inv' }"
+    :style="{ background: meta.backgroundColor || '#000000' }">
+    <div ref="colonne" class="c2-colonne" :style="{ color: meta.color || '#FFFFFF', '--c2-echelle': echelle, '--c2-trait': couleurTrait }">
       <div ref="contenu" class="c2-contenu">
         <div v-if="meta.emojiPrincipal" class="c2-figure c2-emoji">{{ meta.emojiPrincipal }}</div>
         <div v-else-if="imagePrincipale" class="c2-figure c2-illustration">

@@ -115,7 +115,7 @@ describe("composants sensibles", () => {
 
   test("SlideRender rend chaque type", async () => {
     const SlideRender = (await import("@/components/slides/SlideRender.vue")).default;
-    for (const type of ["default", "composition2", "image", "video", "url"]) {
+    for (const type of ["default", "composition2", "composition2inv", "image", "video", "url"]) {
       const wrapper = mount(SlideRender, {
         props: { slide: { ...slide, type, meta: { ...slide.meta, video: "v.mp4", url: "https://x" } } },
       });
@@ -139,9 +139,23 @@ describe("composants sensibles", () => {
     expect(wrapper.find(".c2-colonne").text()).toContain("Bonjour");
     expect(wrapper.find(".c2-colonne").text()).toContain("Texte");
     expect(wrapper.find(".c2-photo img").exists()).toBe(true);
+    // Couleur de la barre sous le titre : transmise à la colonne de texte.
+    expect(wrapper.find(".c2-colonne").attributes("style")).toContain("--c2-trait: #EAB234");
+    await wrapper.setProps({ slide: { ...wrapper.props("slide"), meta: { ...wrapper.props("slide").meta, accentColor: "#2962FF" } } });
+    expect(wrapper.find(".c2-colonne").attributes("style")).toContain("--c2-trait: #2962FF");
     // L'opacité n'a plus d'usage : l'image est pleinement visible.
     expect(wrapper.find(".c2-photo img").attributes("style") || "").not.toMatch(/opacity/);
     wrapper.unmount();
+  });
+
+  test("Composition 2 colonnes inversée : la classe c2-inverse est posée", async () => {
+    const SlideRender = (await import("@/components/slides/SlideRender.vue")).default;
+    const inverse = mount(SlideRender, { props: { slide: { ...slide, type: "composition2inv" } } });
+    expect(inverse.find(".rendu-c2").classes()).toContain("c2-inverse");
+    const normal = mount(SlideRender, { props: { slide: { ...slide, type: "composition2" } } });
+    expect(normal.find(".rendu-c2").classes()).not.toContain("c2-inverse");
+    inverse.unmount();
+    normal.unmount();
   });
 
   test("SlideRender affiche la barre de progression", async () => {

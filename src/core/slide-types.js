@@ -41,6 +41,25 @@ export const TYPES = [
       "image",
       "fit",
       "backgroundColor",
+      "accentColor",
+    ],
+  },
+  {
+    slug: "composition2inv",
+    nom: "Composition 2 colonnes inversée",
+    description: "Comme la composition 2 colonnes, mais l'image à gauche et le texte à droite.",
+    icone: "fa-table-columns",
+    champs: [
+      "emojiPrincipal",
+      "imagePrincipale",
+      "titre",
+      "texte",
+      "color",
+      "url",
+      "image",
+      "fit",
+      "backgroundColor",
+      "accentColor",
     ],
   },
   {
@@ -68,6 +87,9 @@ export const TYPES = [
 
 export const DUREE_PAR_DEFAUT = 10;
 
+/** Couleur par défaut de la barre sous le titre (compositions 2 colonnes) : jaune du Poulailler. */
+export const COULEUR_TRAIT = "#EAB234";
+
 export function getType(slug) {
   return TYPES.find((t) => t.slug === slug) || TYPES[0];
 }
@@ -83,8 +105,9 @@ export function metaParDefaut(type) {
     case "default":
       return { ...commun, color: "#FFFFFF", titre: "", texte: "", emojiPrincipal: "", imagePrincipale: "", image: "", url: "" };
     case "composition2":
+    case "composition2inv":
       // Pas d'opacité : l'image n'est plus un fond, elle occupe la colonne de droite.
-      return { backgroundColor: "#000000", fit: "cover", color: "#FFFFFF", titre: "", texte: "", emojiPrincipal: "", imagePrincipale: "", image: "", url: "" };
+      return { backgroundColor: "#000000", fit: "cover", color: "#FFFFFF", accentColor: COULEUR_TRAIT, titre: "", texte: "", emojiPrincipal: "", imagePrincipale: "", image: "", url: "" };
     case "image":
       return { ...commun, image: "" };
     case "video":

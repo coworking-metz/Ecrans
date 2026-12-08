@@ -85,7 +85,7 @@
 |---|---|---|
 | `id` | entier | Identifiant. |
 | `name` | texte | Libellé de travail. |
-| `type` | `default` \| `composition2` \| `image` \| `video` \| `url` | Type de slide. `composition2` = « Composition 2 colonnes » (ajouté après la v2 initiale). |
+| `type` | `default` \| `composition2` \| `image` \| `video` \| `url` | Type de slide. `composition2` = « Composition 2 colonnes », `composition2inv` = la même, inversée (image à gauche, texte à droite) ; ajoutés après la v2 initiale. |
 | `duration` | entier | Durée d'affichage, en secondes. |
 | `active` | booléen | Interrupteur principal de diffusion. |
 | `trash` | booléen | Mise à la corbeille. |
@@ -117,11 +117,12 @@
 | `video` | `video` | Vidéo à diffuser. |
 | `url` | `url` | Page web à afficher en plein slide. |
 
-> **Composition 2 colonnes** (`composition2`) : mêmes champs que `default`, sauf `opacity`
+> **Composition 2 colonnes** (`composition2`, et `composition2inv` en miroir) : mêmes champs que `default`, sauf `opacity`
 > (sans objet, l'image n'est pas un fond). Texte à gauche (52 % de la largeur, réduit
 > automatiquement s'il dépasse), image pleine hauteur à droite (48 %), filet jaune sous
 > le titre. Rendu dans `components/slides/SlideComposition2.vue` + `.c2-*` de `slide.css`,
 > et dans la visionneuse de production (`index.php`, `assets/slides.css`, `assets/composition2.js`).
+> `accentColor` (couleur de la barre sous le titre, défaut `#EAB234`) n'existe que pour ces deux types.
 > Point à confirmer : la base accepte-t-elle cette valeur de `type` (contrainte éventuelle côté Supabase) ?
 
 > ⚠️ La clé `url` a **deux significations** selon le type : QR code pour `default`,
