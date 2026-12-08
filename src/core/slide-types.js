@@ -42,6 +42,7 @@ export const TYPES = [
       "fit",
       "backgroundColor",
       "accentColor",
+      "objectPosition",
     ],
   },
   {
@@ -60,6 +61,7 @@ export const TYPES = [
       "fit",
       "backgroundColor",
       "accentColor",
+      "objectPosition",
     ],
   },
   {
@@ -90,6 +92,26 @@ export const DUREE_PAR_DEFAUT = 10;
 /** Couleur par défaut de la barre sous le titre (compositions 2 colonnes) : jaune du Poulailler. */
 export const COULEUR_TRAIT = "#EAB234";
 
+/** Point focal par défaut d'une image recadrée : le centre (`object-position`). */
+export const POINT_FOCAL_PAR_DEFAUT = "50% 50%";
+
+/**
+ * Lit une position CSS « 35% 20% » en { x, y } (0 à 100). Toute valeur illisible
+ * donne le centre : la valeur vient d'une base modifiable à la main.
+ */
+export function pointFocal(valeur) {
+  const m = /^\s*(-?\d{1,3}(?:\.\d+)?)%\s+(-?\d{1,3}(?:\.\d+)?)%\s*$/.exec(valeur || "");
+  if (!m) return { x: 50, y: 50 };
+  const borne = (n) => Math.min(100, Math.max(0, Number(n)));
+  return { x: borne(m[1]), y: borne(m[2]) };
+}
+
+/** { x, y } (0 à 100) en position CSS, arrondie à l'entier : « 35% 20% ». */
+export function versObjectPosition({ x, y }) {
+  const arrondi = (n) => Math.round(Math.min(100, Math.max(0, n)));
+  return `${arrondi(x)}% ${arrondi(y)}%`;
+}
+
 export function getType(slug) {
   return TYPES.find((t) => t.slug === slug) || TYPES[0];
 }
@@ -107,7 +129,7 @@ export function metaParDefaut(type) {
     case "composition2":
     case "composition2inv":
       // Pas d'opacité : l'image n'est plus un fond, elle occupe la colonne de droite.
-      return { backgroundColor: "#000000", fit: "cover", color: "#FFFFFF", accentColor: COULEUR_TRAIT, titre: "", texte: "", emojiPrincipal: "", imagePrincipale: "", image: "", url: "" };
+      return { backgroundColor: "#000000", fit: "cover", color: "#FFFFFF", accentColor: COULEUR_TRAIT, objectPosition: POINT_FOCAL_PAR_DEFAUT, titre: "", texte: "", emojiPrincipal: "", imagePrincipale: "", image: "", url: "" };
     case "image":
       return { ...commun, image: "" };
     case "video":

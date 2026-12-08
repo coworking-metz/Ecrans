@@ -13,6 +13,7 @@ import { urlLecteur } from "@/core/media.js";
 import EditeurTexte from "@/components/slides/EditeurTexte.vue";
 import EditeurHoraires from "@/components/horaires/EditeurHoraires.vue";
 import SelecteurMedia from "@/components/medias/SelecteurMedia.vue";
+import SelecteurPointFocal from "@/components/medias/SelecteurPointFocal.vue";
 import EtatBandeau from "@/components/etat/EtatBandeau.vue";
 import { message, erreur } from "@/composables/messages.js";
 
@@ -370,6 +371,13 @@ onBeforeRouteLeave(() => {
           <SelecteurMedia
             v-model="brouillon.meta.image"
             :libelle="brouillon.type === 'image' || estDeuxColonnes ? 'Image' : 'Image de fond'"
+          />
+
+          <SelecteurPointFocal
+            v-if="aUneImage && estDeuxColonnes"
+            v-model="brouillon.meta.objectPosition"
+            :image="brouillon.meta.image"
+            :ajustement="brouillon.meta.fit || 'cover'"
           />
 
           <div class="columns">

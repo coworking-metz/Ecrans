@@ -9,6 +9,7 @@
  */
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { urlImage, urlQrCode } from "@/core/media.js";
+import { pointFocal, versObjectPosition } from "@/core/slide-types.js";
 
 const props = defineProps({
   slide: { type: Object, required: true },
@@ -26,6 +27,7 @@ const imagePrincipale = computed(() =>
 const couleurTrait = computed(() =>
   /^#[0-9a-f]{3,8}$/i.test(meta.value.accentColor || "") ? meta.value.accentColor : "#EAB234"
 );
+const positionImage = computed(() => versObjectPosition(pointFocal(meta.value.objectPosition)));
 const qr = computed(() => (meta.value.url ? urlQrCode(meta.value.url) : ""));
 const texte = computed(() => (meta.value.texte || "").replaceAll("\n", "<br>"));
 
@@ -73,7 +75,7 @@ watch(() => [meta.value.titre, meta.value.texte, meta.value.emojiPrincipal, imag
     </div>
 
     <div class="c2-photo">
-      <img v-if="photo" :src="photo" alt="" :style="{ objectFit: meta.fit || 'cover' }" />
+      <img v-if="photo" :src="photo" alt="" :style="{ objectFit: meta.fit || 'cover', objectPosition: positionImage }" />
     </div>
 
     <div v-if="qr" class="rendu-qr">

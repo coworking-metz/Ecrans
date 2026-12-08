@@ -122,7 +122,8 @@
 > automatiquement s'il dépasse), image pleine hauteur à droite (48 %), filet jaune sous
 > le titre. Rendu dans `components/slides/SlideComposition2.vue` + `.c2-*` de `slide.css`,
 > et dans la visionneuse de production (`index.php`, `assets/slides.css`, `assets/composition2.js`).
-> `accentColor` (couleur de la barre sous le titre, défaut `#EAB234`) n'existe que pour ces deux types.
+> `accentColor` (couleur de la barre sous le titre, défaut `#EAB234`) et `objectPosition` (point focal de l'image,
+> `object-position` CSS « x% y% », défaut `50% 50%`, choisi en cliquant sur l'image) n'existent que pour ces deux types.
 > Point à confirmer : la base accepte-t-elle cette valeur de `type` (contrainte éventuelle côté Supabase) ?
 
 > ⚠️ La clé `url` a **deux significations** selon le type : QR code pour `default`,

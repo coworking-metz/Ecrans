@@ -143,6 +143,10 @@ describe("composants sensibles", () => {
     expect(wrapper.find(".c2-colonne").attributes("style")).toContain("--c2-trait: #EAB234");
     await wrapper.setProps({ slide: { ...wrapper.props("slide"), meta: { ...wrapper.props("slide").meta, accentColor: "#2962FF" } } });
     expect(wrapper.find(".c2-colonne").attributes("style")).toContain("--c2-trait: #2962FF");
+    // Point focal : appliqué en object-position, centré par défaut.
+    expect(wrapper.find(".c2-photo img").attributes("style")).toContain("object-position: 50% 50%");
+    await wrapper.setProps({ slide: { ...wrapper.props("slide"), meta: { ...wrapper.props("slide").meta, objectPosition: "35% 20%" } } });
+    expect(wrapper.find(".c2-photo img").attributes("style")).toContain("object-position: 35% 20%");
     // L'opacité n'a plus d'usage : l'image est pleinement visible.
     expect(wrapper.find(".c2-photo img").attributes("style") || "").not.toMatch(/opacity/);
     wrapper.unmount();
