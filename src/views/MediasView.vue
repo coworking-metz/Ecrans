@@ -20,6 +20,6 @@ const medias = useMediasStore();
   <ZoneDepot />
 
   <div class="mt-4">
-    <ListeMedias avec-suppression />
+    <ListeMedias avec-suppression grille />
   </div>
 </template>

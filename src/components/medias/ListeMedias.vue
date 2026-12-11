@@ -9,6 +9,7 @@ const props = defineProps({
   selectionne: { type: String, default: null },
   avecSuppression: { type: Boolean, default: false },
   hauteurMax: { type: String, default: null },
+  grille: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["choisir"]);
@@ -45,9 +46,10 @@ async function supprimer(media) {
 
     <div
       class="medias-liste"
+      :class="{ 'medias-grille': grille }"
       :style="hauteurMax ? { maxHeight: hauteurMax, overflowY: 'auto' } : {}"
     >
-      <p v-if="filtres.length === 0" class="has-text-grey p-4">
+      <p v-if="filtres.length === 0" class="has-text-grey p-4 medias-vide">
         {{ recherche ? "Aucun fichier ne correspond." : "Aucun fichier." }}
       </p>
 
@@ -58,6 +60,7 @@ async function supprimer(media) {
         :selectionnable="selectionnable"
         :selectionne="props.selectionne === media.url"
         :avec-suppression="avecSuppression"
+        :carte="grille"
         @choisir="emit('choisir', $event)"
         @supprimer="supprimer"
       />

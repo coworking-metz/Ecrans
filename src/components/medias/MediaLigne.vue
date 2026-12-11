@@ -8,6 +8,7 @@ const props = defineProps({
   selectionnable: { type: Boolean, default: false },
   selectionne: { type: Boolean, default: false },
   avecSuppression: { type: Boolean, default: false },
+  carte: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["choisir", "supprimer"]);
@@ -25,6 +26,28 @@ const dateModif = computed(() => formatDateHeure(props.media.modifieLe));
 
 <template>
   <article
+    v-if="carte"
+    class="media-carte"
+    :class="{ 'est-selectionnable': selectionnable, 'est-selectionne': selectionne }"
+    @click="selectionnable && emit('choisir', media)"
+  >
+    <div class="media-carte-image">
+      <img :src="vignette" :alt="media.nom" loading="lazy" @error="replie = true" />
+      <div v-if="avecSuppression" class="media-carte-actions">
+        <a :href="media.url" target="_blank" rel="noreferrer" title="Ouvrir">
+          <span class="icon is-small"><i class="fas fa-eye"></i></span>
+        </a>
+        <a title="Supprimer" @click.stop.prevent="emit('supprimer', media)">
+          <span class="icon is-small"><i class="fas fa-trash"></i></span>
+        </a>
+      </div>
+    </div>
+    <p class="media-carte-nom" :title="media.nom">{{ nomCourt }}</p>
+    <p class="media-carte-date">{{ dateModif }}</p>
+  </article>
+
+  <article
+    v-else
     class="media media-ligne"
     :class="{ 'est-selectionnable': selectionnable, 'est-selectionne': selectionne }"
     @click="selectionnable && emit('choisir', media)"
