@@ -25,6 +25,7 @@ export function ouvrirLiaison() {
         donnees.noterLecteur(msg.id, {
           slideCourant: msg.slideCourant ?? null,
           nbEligibles: msg.nbEligibles ?? null,
+          audioEnPause: msg.audioEnPause ?? null,
         });
       }
     },

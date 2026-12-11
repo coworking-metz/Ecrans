@@ -108,5 +108,8 @@ export const COMMANDES = {
   avancer: (id) => ({ name: "avancer-ecran", id }),
   reculer: (id) => ({ name: "reculer-ecran", id }),
   afficherSlide: (id, slideId) => ({ name: "afficher-slide", id, slideId }),
+  audioPrecedent: (id) => ({ name: "audio-precedent", id }),
+  audioBasculer: (id) => ({ name: "audio-basculer", id }),
+  audioSuivant: (id) => ({ name: "audio-suivant", id }),
   ping: (id) => ({ name: "ping", id }),
 };

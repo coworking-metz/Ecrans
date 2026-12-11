@@ -42,6 +42,8 @@ const cartes = computed(() =>
       cycle: formatDuree(dureeDuCycle(eligibles)),
       enLigne,
       slideCourant,
+      audio: !!ecran.playlist_on && !!ecran.playlist?.trim(),
+      audioEnPause: vivant?.audioEnPause ?? false,
     };
   })
 );
@@ -165,6 +167,35 @@ async function creerSlide() {
             </a>
           </div>
         </nav>
+
+        <div v-if="carte.audio" class="buttons are-small has-addons mt-2">
+          <button
+            class="button is-small"
+            type="button"
+            title="Morceau précédent"
+            @click="piloter(COMMANDES.audioPrecedent(carte.ecran.id), 'Morceau précédent demandé.')"
+          >
+            <span class="icon is-small"><i class="fas fa-backward-step"></i></span>
+          </button>
+          <button
+            class="button is-small"
+            type="button"
+            :title="carte.audioEnPause ? 'Lecture' : 'Pause'"
+            @click="piloter(COMMANDES.audioBasculer(carte.ecran.id), carte.audioEnPause ? 'Lecture demandée.' : 'Pause demandée.')"
+          >
+            <span class="icon is-small">
+              <i class="fas" :class="carte.audioEnPause ? 'fa-play' : 'fa-pause'"></i>
+            </span>
+          </button>
+          <button
+            class="button is-small"
+            type="button"
+            title="Morceau suivant"
+            @click="piloter(COMMANDES.audioSuivant(carte.ecran.id), 'Morceau suivant demandé.')"
+          >
+            <span class="icon is-small"><i class="fas fa-forward-step"></i></span>
+          </button>
+        </div>
       </div>
     </article>
   </div>

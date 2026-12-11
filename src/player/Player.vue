@@ -156,6 +156,10 @@ async function chargerMorceau(url) {
   return !!infos;
 }
 
+/** Commandes de la playlist (renseignées au démarrage de la lecture, sinon null). */
+let controlesAudio = null;
+const audioEnPause = ref(false);
+
 function demarrerPlaylist() {
   if (!ecran.value?.playlist_on || !ecran.value.playlist) return;
 
@@ -203,6 +207,25 @@ function demarrerPlaylist() {
       if (morceauCourant.value) montrerIncrustation();
     }
   });
+  controlesAudio = {
+    suivant,
+    precedent() {
+      i = (((i - 2) % morceaux.length) + morceaux.length) % morceaux.length;
+      suivant();
+    },
+    basculer() {
+      if (lecteur.paused) lecteur.play().catch(() => {});
+      else lecteur.pause();
+    },
+  };
+  lecteur.addEventListener("play", () => {
+    audioEnPause.value = false;
+    signalDeVie();
+  });
+  lecteur.addEventListener("pause", () => {
+    audioEnPause.value = true;
+    signalDeVie();
+  });
   lecteur.addEventListener("ended", suivant);
   lecteur.addEventListener("error", () => setTimeout(suivant, 2000));
   suivant();
@@ -223,6 +246,7 @@ function signalDeVie() {
     slideCourant: courant.value?.id ?? null,
     nbEligibles: cycle.value.length,
     dureeCycle: dureeDuCycle(cycle.value),
+    audioEnPause: controlesAudio ? audioEnPause.value : null,
   });
 }
 
@@ -252,6 +276,15 @@ function brancherLiaison() {
           }
           break;
         }
+        case "audio-suivant":
+          controlesAudio?.suivant();
+          break;
+        case "audio-precedent":
+          controlesAudio?.precedent();
+          break;
+        case "audio-basculer":
+          controlesAudio?.basculer();
+          break;
         case "ping":
           signalDeVie();
           break;
